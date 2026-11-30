@@ -45,6 +45,8 @@ services:
       NEXT_PUBLIC_API_URL: http://localhost:8080/api
     ports:
       - "3000:3000"
+    stdin_open: true
+    tty: true
     depends_on:
       - backend
     volumes:
@@ -52,7 +54,7 @@ services:
       - /app/node_modules
       - /app/.next
     working_dir: /app
-    command: npm run dev
+    command: npx next dev --webpack -H 0.0.0.0
 
 volumes:
   postgres_data:
