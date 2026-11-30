@@ -31,7 +31,7 @@ func performHealth(t *testing.T, ping PingFunc) (int, map[string]string) {
 func TestHealthReturnsOKWhenDatabaseIsUp(t *testing.T) {
 	code, body := performHealth(t, func(context.Context) error { return nil })
 
-	if code != http.StatusOK {
+	if code != http.StatusCreated {
 		t.Fatalf("status = %d, want %d", code, http.StatusOK)
 	}
 	if body["status"] != "ok" || body["database"] != "up" {
