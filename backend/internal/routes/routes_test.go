@@ -11,10 +11,23 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/fazasuny/erp-system/internal/handlers"
+	"github.com/fazasuny/erp-system/internal/models"
 	"github.com/fazasuny/erp-system/internal/repositories"
 	"github.com/fazasuny/erp-system/internal/routes"
 	"github.com/fazasuny/erp-system/internal/services"
+	"github.com/fazasuny/erp-system/internal/utils"
 )
+
+// fakeActivityLog satisfies services.ActivityLogService without a database.
+type fakeActivityLog struct{}
+
+func (fakeActivityLog) Log(userID *uint, userName, action, module, description, ipAddress string) error {
+	return nil
+}
+
+func (fakeActivityLog) List(page, limit int, filters map[string]interface{}) ([]*models.ActivityLog, int64, error) {
+	return nil, 0, nil
+}
 
 // Compile-time proof that the GORM implementations satisfy the repository
 // contracts used by the services.
@@ -27,13 +40,15 @@ func newTestRouter() (*gin.Engine, *services.TokenManager) {
 	gin.SetMode(gin.TestMode)
 
 	tokens := services.NewTokenManager("smoke-secret", time.Hour)
+	audit := utils.NewAuditLogger(fakeActivityLog{})
 
 	authHandler := handlers.NewAuthHandler(
 		services.NewAuthService(repositories.NewInMemoryUserRepository(), tokens),
+		audit,
 	)
 	productRepo := repositories.NewInMemoryProductRepository()
 	productService := services.NewProductService(productRepo)
-	productHandler := handlers.NewProductHandler(productService)
+	productHandler := handlers.NewProductHandler(productService, audit)
 	inventoryHandler := handlers.NewInventoryHandler(
 		services.NewInventoryService(productService, repositories.NewInMemoryInventoryRepository(productRepo)),
 	)

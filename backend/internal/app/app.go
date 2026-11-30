@@ -5,6 +5,7 @@
 package app
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/gin-gonic/gin"
@@ -57,6 +58,15 @@ func Router(db *gorm.DB, cfg config.Config) *gin.Engine {
 	router.GET("/", func(c *gin.Context) {
 		c.JSON(200, gin.H{"message": "ERP API is running"})
 	})
+
+	// Public, outside /api and auth: the container HEALTHCHECK has no token.
+	router.GET("/health", handlers.NewHealthHandler(func(ctx context.Context) error {
+		sqlDB, err := db.DB()
+		if err != nil {
+			return err
+		}
+		return sqlDB.PingContext(ctx)
+	}).Health)
 
 	tokenManager := services.NewTokenManager(cfg.JWTSecret, cfg.JWTExpiryTime)
 
