@@ -1,4 +1,5 @@
 # ERP Mini System
+[![CI](https://github.com/fazaimogi/mini-erp/actions/workflows/ci.yml/badge.svg)](https://github.com/fazaimogi/mini-erp/actions/workflows/ci.yml)
 
 Fullstack ERP: Next.js frontend + Go/Gin REST API + PostgreSQL. Complete MVP for product, inventory, customer, sales, and user management.
 
